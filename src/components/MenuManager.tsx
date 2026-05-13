@@ -16,7 +16,10 @@ export default function MenuManager() {
 
   async function fetchProducts() {
     setLoading(true);
-    const { data, error } = await supabase.from("products").select("*").order("name");
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("name");
     if (error) console.error("error al cargar los productos", error);
     else setProducts(data || []);
     setLoading(false);
@@ -34,6 +37,7 @@ export default function MenuManager() {
       {
         name,
         price: parseFloat(price),
+        is_active: true,
       },
     ]);
 
@@ -47,31 +51,51 @@ export default function MenuManager() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDeleteProduct = async (id: string) => {
     if (!confirm("¿Seguro que deseas eliminar este plato?")) return;
 
-    const { error } = await supabase.from("products").delete().eq("id", id);
+    const { error } = await supabase
+      .from("products")
+      .update({ is_active: false })
+      .eq("id", id);
     if (error) {
       alert("Error al eliminar: " + error.message);
     } else {
       fetchProducts();
     }
   };
+  const handleReactivateProduct = async (id: string) => {
+    const { error } = await supabase
+      .from("products")
+      .update({ is_active: true })
+      .eq("id", id);
+    if (error) {
+      alert("Error al reactivar: " + error.message);
+    } else {
+      fetchProducts();
+    }
+  };
+  const activeProducts = products.filter((p) => p.is_active);
+  const inactiveProducts = products.filter((p) => !p.is_active);
 
   return (
-    <div className="flex flex-col h-full space-y-6 pb-6">
+    <div className="flex flex-col min-h-screen space-y-6 pb-6">
       {/* Formulario de Nuevo Plato */}
       <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 shrink-0">
         <div className="flex items-center space-x-3 mb-6">
           <div className="bg-purple-100 p-2 rounded-xl text-purple-600">
             <Utensils size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Agregar al Menú</h2>
+          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">
+            Agregar al Menú
+          </h2>
         </div>
 
         <form onSubmit={handleAddProduct} className="space-y-4">
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del Plato *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Nombre del Plato *
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <Tag size={18} className="text-gray-400" />
@@ -88,7 +112,9 @@ export default function MenuManager() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Precio *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Precio *
+            </label>
             <div className="flex space-x-3">
               <div className="relative flex-1">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -114,43 +140,55 @@ export default function MenuManager() {
         </form>
       </div>
 
-      {/* Lista de Platos */}
+      {/* Lista de Platos activos*/}
       <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex-1">
-        <h3 className="text-lg font-bold text-gray-800 mb-4">Platos Actuales</h3>
-        
-        {loading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-          </div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-8 text-gray-500">
-            <Utensils size={48} className="mx-auto mb-3 opacity-20" />
-            <p>No hay platos en el menú.</p>
-          </div>
+        <h3 className="text-lg font-bold text-gray-800 mb-4">Platos Activos</h3>
+        {activeProducts.length === 0 ? (
+          <p className="text-gray-400">No hay platos activos.</p>
         ) : (
-          <div className="space-y-3">
-            {products.map((p) => (
-              <div key={p.id} className="flex items-center justify-between p-4 rounded-2xl border border-gray-100 bg-gray-50 hover:bg-purple-50 transition-colors group">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-purple-600">
-                    <Utensils size={18} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-800">{p.name}</h4>
-                    <p className="text-purple-600 font-semibold text-sm">${p.price?.toLocaleString()}</p>
-                  </div>
-                </div>
-                <div className="flex space-x-2">
-                  <button 
-                    onClick={() => handleDelete(p.id)}
-                    className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          activeProducts.map((p) => (
+            <div
+              key={p.id}
+              className="flex justify-between text-gray-600 mb-4 shadow-sm border border-gray-100 rounded-2xl p-4"
+            >
+              <span>
+                {p.name} - ${p.price}
+              </span>
+              <button
+                className="text-red-600 font-bold bg-red-100 rounded-2xl p-2 transition-all active:scale-[0.96]"
+                onClick={() => handleDeleteProduct(p.id)}
+              >
+                Desactivar
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Lista de Platos Inactivos */}
+      <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex-1">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Platos Inactivos
+        </h3>
+        {inactiveProducts.length === 0 ? (
+          <p className="text-gray-400">No hay platos inactivos.</p>
+        ) : (
+          inactiveProducts.map((p) => (
+            <div
+              key={p.id}
+              className="flex justify-between text-gray-600 mb-4 shadow-sm border border-gray-100 rounded-2xl p-4"
+            >
+              <span>
+                {p.name} - ${p.price}
+              </span>
+              <button
+                className="text-green-600 font-bold bg-green-100 rounded-2xl p-2 transition-all active:scale-[0.96]"
+                onClick={() => handleReactivateProduct(p.id)}
+              >
+                Reactivar
+              </button>
+            </div>
+          ))
         )}
       </div>
     </div>

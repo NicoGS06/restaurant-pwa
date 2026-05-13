@@ -100,10 +100,15 @@ export default function BoxManager() {
       {/* Header Cards */}
       <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
         <div className="absolute top-0 right-0 p-4 opacity-20">
-          <Wallet size={100} className="transform rotate-12 translate-x-4 -translate-y-4" />
+          <Wallet
+            size={100}
+            className="transform rotate-12 translate-x-4 -translate-y-4"
+          />
         </div>
         <div className="relative z-10">
-          <h2 className="text-blue-100 text-sm font-medium mb-1">Base Inicial de Hoy</h2>
+          <h2 className="text-blue-100 text-sm font-medium mb-1">
+            Base Inicial de Hoy
+          </h2>
           <div className="flex items-center space-x-2">
             <span className="text-3xl font-bold tracking-tight">
               {isBoxOpen ? `$${currentBalance?.toLocaleString()}` : "$0"}
@@ -113,12 +118,16 @@ export default function BoxManager() {
             {isBoxOpen ? (
               <>
                 <CheckCircle2 size={16} className="text-green-300" />
-                <span className="text-green-100 font-medium">Caja Abierta (Hoy)</span>
+                <span className="text-green-100 font-medium">
+                  Caja Abierta (Hoy)
+                </span>
               </>
             ) : (
               <>
                 <AlertCircle size={16} className="text-orange-300" />
-                <span className="text-orange-100 font-medium">Caja Cerrada</span>
+                <span className="text-orange-100 font-medium">
+                  Caja Cerrada
+                </span>
               </>
             )}
           </div>
@@ -127,14 +136,19 @@ export default function BoxManager() {
 
       {!isBoxOpen && (
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex-1">
-          <h3 className="text-xl font-bold text-gray-800 mb-2">Apertura de Jornada</h3>
+          <h3 className="text-xl font-bold text-gray-800 mb-2">
+            Apertura de Jornada
+          </h3>
           <p className="text-gray-500 text-sm mb-6">
-            Ingresa el dinero base con el que inicias el día para tener un registro exacto de las ganancias y descuadres.
+            Ingresa el dinero base con el que inicias el día para tener un
+            registro exacto de las ganancias y descuadres.
           </p>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Base Inicial ($)</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Base Inicial ($)
+              </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                   <span className="text-gray-500 font-bold">$</span>
@@ -165,9 +179,12 @@ export default function BoxManager() {
           <div className="w-20 h-20 bg-green-50 text-green-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
             <CheckCircle2 size={40} />
           </div>
-          <h3 className="text-2xl font-bold text-gray-800 mb-3">¡Caja Lista!</h3>
+          <h3 className="text-2xl font-bold text-gray-800 mb-3">
+            ¡Caja Lista!
+          </h3>
           <p className="text-gray-500 text-base max-w-[250px] mx-auto">
-            La caja ha sido abierta exitosamente. Ve a "Ventas" o "Gastos" para registrar movimientos.
+            La caja ha sido abierta exitosamente. Ve a "Ventas" o "Gastos" para
+            registrar movimientos.
           </p>
         </div>
       )}

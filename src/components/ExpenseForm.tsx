@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabase } from "../../utils/supabase";
 import { MinusCircle, FileText, DollarSign } from "lucide-react";
+import { isBoxOpen } from "@/utils/boxUtils";
 
 export default function ExpenseForm() {
   const [amount, setAmount] = useState("");
@@ -13,6 +14,11 @@ export default function ExpenseForm() {
 
     if (!amount || !description) {
       alert("Por favor completa todos los campos.");
+      return;
+    }
+    const boxOpen = await isBoxOpen();
+    if (!boxOpen) {
+      alert("No puedes agregar gastos porque la caja está cerrada.");
       return;
     }
 
@@ -43,17 +49,22 @@ export default function ExpenseForm() {
           <div className="bg-red-100 p-2 rounded-xl text-red-600">
             <MinusCircle size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Registrar Gasto</h2>
+          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">
+            Registrar Gasto
+          </h2>
         </div>
 
         <p className="text-sm text-gray-500 mb-6">
-          Registra compras de insumos faltantes, pagos a proveedores o cualquier salida de dinero de la caja.
+          Registra compras de insumos faltantes, pagos a proveedores o cualquier
+          salida de dinero de la caja.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Descripción */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Descripción del Gasto *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Descripción del Gasto *
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <FileText size={18} className="text-gray-400" />
@@ -71,7 +82,9 @@ export default function ExpenseForm() {
 
           {/* Monto */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Monto Retirado *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Monto Retirado *
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <DollarSign size={18} className="text-gray-400" />

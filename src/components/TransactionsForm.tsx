@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../utils/supabase";
 import { PlusCircle, Utensils, Hash, DollarSign } from "lucide-react";
+import { isBoxOpen } from "../../utils/boxUtils";
 
 export default function TransactionForm() {
   const [products, setProducts] = useState<any[]>([]);
@@ -13,7 +14,10 @@ export default function TransactionForm() {
 
   useEffect(() => {
     async function fetchProducts() {
-      const { data, error } = await supabase.from("products").select("*");
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true);
       if (error) console.error("error al cargar los productos", error);
       else setProducts(data || []);
     }
@@ -33,6 +37,11 @@ export default function TransactionForm() {
 
     if (!selectedProductId || !amount || !quantity) {
       alert("Por favor completa los campos requeridos.");
+      return;
+    }
+    const boxOpen = await isBoxOpen();
+    if (!boxOpen) {
+      alert("Por favor abre la caja antes de registrar una venta.");
       return;
     }
 
@@ -66,13 +75,17 @@ export default function TransactionForm() {
           <div className="bg-green-100 p-2 rounded-xl text-green-600">
             <PlusCircle size={24} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">Nueva Venta</h2>
+          <h2 className="text-2xl font-bold text-gray-800 tracking-tight">
+            Nueva Venta
+          </h2>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Selector de Plato */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Plato / Artículo *</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Plato / Artículo *
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <Utensils size={18} className="text-gray-400" />
@@ -83,7 +96,9 @@ export default function TransactionForm() {
                 onChange={(e) => handleProductChange(e.target.value)}
                 required
               >
-                <option value="" disabled>Selecciona un plato...</option>
+                <option value="" disabled>
+                  Selecciona un plato...
+                </option>
                 {products.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name} - ${p.price}
@@ -96,7 +111,9 @@ export default function TransactionForm() {
           <div className="grid grid-cols-2 gap-4">
             {/* Precio */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Precio *</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Precio *
+              </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <DollarSign size={16} className="text-gray-400" />
@@ -114,13 +131,19 @@ export default function TransactionForm() {
 
             {/* Cantidad */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Cantidad *</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Cantidad *
+              </label>
               <div className="flex items-center">
-                <button 
-                  type="button" 
-                  onClick={() => setQuantity(String(Math.max(1, parseInt(quantity) - 1)))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity(String(Math.max(1, parseInt(quantity) - 1)))
+                  }
                   className="w-10 h-11 bg-gray-200 rounded-l-2xl flex items-center justify-center font-bold text-gray-600 active:bg-gray-300"
-                >-</button>
+                >
+                  -
+                </button>
                 <input
                   type="number"
                   value={quantity}
@@ -128,18 +151,22 @@ export default function TransactionForm() {
                   className="block w-full text-center h-11 text-base font-bold text-gray-900 border-y border-gray-200 bg-gray-50 focus:ring-2 focus:ring-green-500 outline-none"
                   required
                 />
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => setQuantity(String(parseInt(quantity) + 1))}
                   className="w-10 h-11 bg-gray-200 rounded-r-2xl flex items-center justify-center font-bold text-gray-600 active:bg-gray-300"
-                >+</button>
+                >
+                  +
+                </button>
               </div>
             </div>
           </div>
 
           {/* Mesa / Pedido */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Mesa o Número de Pedido</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Mesa o Número de Pedido
+            </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <Hash size={18} className="text-gray-400" />
@@ -157,10 +184,14 @@ export default function TransactionForm() {
           <div className="pt-4">
             <button
               type="submit"
+              disabled={!isBoxOpen()}
               className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-2xl shadow-[0_4px_14px_0_rgba(22,163,74,0.39)] transition-all active:scale-[0.98] flex justify-center items-center space-x-2"
             >
               <PlusCircle size={20} />
-              <span>Confirmar Venta (${parseFloat(amount || "0") * parseInt(quantity || "1")})</span>
+              <span>
+                Confirmar Venta ($
+                {parseFloat(amount || "0") * parseInt(quantity || "1")})
+              </span>
             </button>
           </div>
         </form>
